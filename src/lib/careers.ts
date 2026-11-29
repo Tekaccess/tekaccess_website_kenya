@@ -1,8 +1,9 @@
 import { Briefcase, Bus, Clock3, Globe, GraduationCap, HeartPulse, Home, Phone, ShieldCheck, TrendingUp, Truck, Users, type LucideIcon } from "lucide-react";
 import { siteCountry } from "@/content/country";
+import { CAREERS } from "@/content/careers";
 
-// Contract: tekaccess_backend/docs/CAREERS_WEBSITE_GUIDE.md. Everything here comes from the
-// TekAccess system (jobs and the careers copy HR sets in HR ▸ Hiring); nothing is built in.
+// Contract: tekaccess_backend/docs/CAREERS_WEBSITE_GUIDE.md. Jobs come from the
+// TekAccess system (HR ▸ Hiring ▸ Jobs); the page copy shared by every job is built in (content/careers.ts).
 
 // Types and fields: tekaccess_backend/docs/JOB_FORM_BUILDER_CONTRACT.md. All new fields optional.
 export type QuestionType =
@@ -43,7 +44,7 @@ export type JobDetail = JobSummary & {
   closedAt?: string;
 };
 
-/** The careers copy HR writes once in HR ▸ Hiring ▸ Careers site (GET /careers/settings). */
+/** The careers copy shared by every job (content/careers.ts). */
 export type CareersSettings = {
   hero: { title: string; accent: string; intro: string; countriesLine: string };
   why: Tile[];
@@ -135,15 +136,9 @@ export async function listJobs(): Promise<JobSummary[]> {
   return data.jobs;
 }
 
-// One request per visit: every careers page reads the same copy.
-let settingsOnce: Promise<CareersSettings> | null = null;
+/** The careers copy is built into the site (content/careers.ts); kept async so pages stay unchanged. */
 export function getSettings(): Promise<CareersSettings> {
-  settingsOnce ??= getJson<{ settings: CareersSettings }>("/settings").then(({ status, data }) => {
-    if (status !== 200 || !data) throw new Error(`careers settings ${status}`);
-    return data.settings;
-  });
-  settingsOnce.catch(() => (settingsOnce = null)); // let a retry ask again
-  return settingsOnce;
+  return Promise.resolve(CAREERS);
 }
 
 /** Help phone and WhatsApp for this country's site, falling back to the site's own number. */

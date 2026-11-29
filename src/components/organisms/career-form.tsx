@@ -180,7 +180,7 @@ const pageNames = (p: Page) => [
   ...(p.consent ? ["consent"] : []),
 ];
 
-/** Help lines for this country's site and the privacy link, from HR's careers settings. */
+/** Help lines for this country's site and the privacy link, from content/careers.ts. */
 export type FormContacts = { email: string; phone: string; whatsapp: string; privacyUrl: string };
 const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
 const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;

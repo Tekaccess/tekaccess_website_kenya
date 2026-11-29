@@ -349,7 +349,7 @@ function Open({
               <h2 className="text-h3 font-medium text-ink">How to Apply</h2>
               <p className="mt-3 max-w-[68ch] text-body text-body">
                 Click Apply, fill in your details, answer a few short questions
-                and upload your CV as PDF or Word (max 5 MB). It takes about 5
+                and upload your CV as PDF, Word or a photo (max 10 MB). It takes about 5
                 minutes.
               </p>
               <LinkButton

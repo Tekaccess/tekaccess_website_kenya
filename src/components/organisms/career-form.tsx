@@ -29,13 +29,13 @@ import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { useScrollState } from "@/hooks/use-media";
 
-const CV_TYPES = /\.(pdf|docx)$/i;
+const MB = MAX_CV / 1048576;
+const CV_TYPES = /\.(pdf|docx?|jpe?g|png|webp|heic|heif)$/i;
+const CV_ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.heic,.heif";
+const tooBig = (f: File) =>
+  f.size > MAX_CV ? `This file is ${(f.size / 1048576).toFixed(1)} MB. The limit is ${MB} MB. Try a smaller scan or export it as PDF.` : null;
 const cvProblem = (f: File) =>
-  !CV_TYPES.test(f.name)
-    ? `Please upload a PDF or Word (.docx) file.${/\.(jpe?g|png|heic|webp)$/i.test(f.name) ? " Photos are not accepted." : ""}`
-    : f.size > MAX_CV
-      ? `This file is ${(f.size / 1048576).toFixed(1)} MB. The limit is 5 MB. Try exporting it again as PDF.`
-      : null;
+  !CV_TYPES.test(f.name) ? "Please upload your CV as a PDF, a Word document or a photo." : tooBig(f);
 
 const KNOWN = ["text", "long_text", "number", "date", "yes_no", "choice", "multi_choice", "email", "phone", "url", "file", "heading", "page_break"];
 const LAYOUT = ["heading", "page_break"];
@@ -48,15 +48,15 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9 ()-]{7,20}$/;
 const URL_START = /^https?:\/\//;
 
-const EXT: Record<string, string[]> = { pdf: ["pdf"], docx: ["docx"], image: ["png", "jpg", "jpeg", "webp"] };
-const KIND_NAME: Record<string, string> = { pdf: "PDF", docx: "Word (.docx)", image: "photo (PNG, JPG or WebP)" };
+const EXT: Record<string, string[]> = { pdf: ["pdf"], docx: ["docx", "doc"], image: ["png", "jpg", "jpeg", "webp", "heic", "heif"] };
+const KIND_NAME: Record<string, string> = { pdf: "PDF", docx: "Word document", image: "photo" };
 const kindsOf = (q: Question) => (q.fileTypes?.length ? q.fileTypes : ["pdf", "docx", "image"]);
 const acceptOf = (q: Question) => kindsOf(q).flatMap((k) => EXT[k] ?? []).map((e) => "." + e).join(",");
 const kindsText = (q: Question) => kindsOf(q).map((k) => KIND_NAME[k] ?? k).join(" or ");
 const fileProblem = (q: Question) => (f: File) => {
   const ext = (f.name.split(".").pop() || "").toLowerCase();
-  if (!kindsOf(q).some((k) => EXT[k]?.includes(ext))) return `Please upload a ${kindsText(q)} file.`;
-  return f.size > MAX_CV ? `This file is ${(f.size / 1048576).toFixed(1)} MB. The limit is 5 MB.` : null;
+  if (!kindsOf(q).some((k) => EXT[k]?.includes(ext))) return `Please upload a ${kindsText(q)}.`;
+  return tooBig(f);
 };
 
 /** zod rules for one HR question, mirroring the contract's server checks. */
@@ -94,7 +94,7 @@ function rule(q: Question): z.ZodTypeAny {
 }
 
 function fileRule(q: Question) {
-  const f = z.custom<File | null>((v) => v === null || v instanceof File).refine((v) => !v || !fileProblem(q)(v), `Please attach a ${kindsText(q)} file under 5 MB.`);
+  const f = z.custom<File | null>((v) => v === null || v instanceof File).refine((v) => !v || !fileProblem(q)(v), `Please attach a ${kindsText(q)} under ${MB} MB.`);
   return q.required ? f.refine((v) => v instanceof File, "Please attach this file.") : f;
 }
 
@@ -120,7 +120,7 @@ function schemaFor(questions: Question[]) {
       .custom<File>((v) => v instanceof File, "Please attach your CV.")
       .refine(
         (f) => !cvProblem(f),
-        "Please attach a PDF or Word file under 5 MB.",
+        `Please attach your CV as a PDF, Word document or photo under ${MB} MB.`,
       ),
     consent: z.literal(true, {
       errorMap: () => ({ message: "Please tick the box to agree." }),
@@ -383,7 +383,9 @@ export function CareerForm({ job, contacts }: { job: JobDetail; contacts: FormCo
       ? "Check your internet connection and try again. Nothing you typed is lost."
       : server.status === 429
         ? "Please wait a few minutes, then try again."
-        : server.message || "Please try again in a moment."
+        : server.status >= 400 && server.status < 500 && server.message && server.message.length <= 200 && !/cast|validation|path "|undefined|null/i.test(server.message)
+          ? server.message
+          : "Something went wrong on our side and your application was not sent. Please try again in a few minutes, or contact us below."
     : "";
 
   const heading = (id: string) => {
@@ -527,7 +529,8 @@ export function CareerForm({ job, contacts }: { job: JobDetail; contacts: FormCo
                             id="cv"
                             label="CV"
                             required
-                            hint="PDF or Word (.docx), max 5 MB."
+                            hint={`PDF, Word or a photo, max ${MB} MB.`}
+                            accept={CV_ACCEPT}
                             value={field.value}
                             onChange={(f) => field.onChange(f)}
                             error={errors.cv?.message}
@@ -719,7 +722,7 @@ function QuestionField({
               label={q.label}
               help={help}
               required={q.required}
-              hint={`${kindsText(q)}, max 5 MB.`}
+              hint={`${kindsText(q)}, max ${MB} MB.`}
               prompt="your file"
               accept={acceptOf(q)}
               value={field.value}

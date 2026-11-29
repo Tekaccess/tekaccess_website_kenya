@@ -105,7 +105,7 @@ export const CAREERS: CareersSettings = {
     },
     {
       "q": "What file types can I upload?",
-      "a": "Your CV as a PDF or Word (.docx) file, up to 5 MB. Photos of a CV are not accepted."
+      "a": "Your CV as a PDF, a Word document or a clear photo, up to 10 MB."
     },
     {
       "q": "Will I hear back if I am not selected?",

@@ -309,7 +309,7 @@ export function ApplyAside({ job, to }: { job: JobSummary; to: string }) {
         </li>
         <li className="flex items-center gap-3">
           <FileText aria-hidden className="size-4 text-ink" strokeWidth={1.5} />{" "}
-          PDF or Word CV, max 5 MB
+          PDF, Word or photo CV, max 10 MB
         </li>
         <li className="flex items-center gap-3">
           <CalendarDays

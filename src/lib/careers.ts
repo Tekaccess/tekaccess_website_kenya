@@ -78,7 +78,7 @@ const API = (
   "https://api.tekaccess.live/api/v1/careers"
 ).replace(/\/$/, "");
 
-export const MAX_CV = 5 * 1024 * 1024;
+export const MAX_CV = 10 * 1024 * 1024; // the API's per-file limit (routes/careers.routes.js)
 export const MAX_ANSWER = 2000;
 
 function param(name: string) {

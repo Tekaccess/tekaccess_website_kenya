@@ -624,19 +624,6 @@ export const photos = {
     "alt": "The event hall set up for the celebration",
     "color": "#574f47"
   },
-  "erpGallery13": {
-    "base": "/images/blog/erp/erpGallery13",
-    "widths": [
-      400,
-      640,
-      1024,
-      1600
-    ],
-    "width": 1600,
-    "height": 1067,
-    "alt": "Two guests in conversation",
-    "color": "#9c807c"
-  },
   "erpGallery14": {
     "base": "/images/blog/erp/erpGallery14",
     "widths": [

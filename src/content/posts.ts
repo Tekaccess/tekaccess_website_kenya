@@ -89,7 +89,6 @@ export const staticPosts: Post[] = [
           "erpGallery10",
           "erpGallery11",
           "erpGallery12",
-          "erpGallery13",
           "erpGallery14",
           "erpGallery15",
           "erpGallery16",
